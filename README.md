@@ -1,4 +1,4 @@
-# krakenuniq_workflow Snakemake Workflow
+# krakenuniq_workflow
 
 Snakemake pipeline for metagenomic classification with `krakenuniq`. It runs
 per-sample classification against a Krakenuniq database and produces compressed
