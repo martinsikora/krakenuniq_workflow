@@ -1,0 +1,6 @@
+prefix: demo
+out_dir: results
+units: config/units.tsv
+krakenuniq:
+  db: /path/to/krakenuniq/db
+  threads: 8

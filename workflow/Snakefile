@@ -1,0 +1,45 @@
+import pandas as pd
+import glob
+
+
+## --------------------------------------------------------------------------------
+## global parameters from config file
+
+PREFIX = config["prefix"]  ## output prefix
+OUT_DIR = config["out_dir"]  ## output directory
+
+
+## --------------------------------------------------------------------------------
+## helpers
+
+unit_df = pd.read_table(config["units"], comment="#", dtype={"unit_id": str})
+unit_df["composite_id"] = unit_df["unit_id"] + "___" + unit_df["unit_prefix"]
+unit_df = unit_df.set_index("composite_id", drop=False)
+UNITS = unit_df.index.tolist()
+
+
+## --------------------------------------------------------------------------------
+## functions
+
+def get_fq(wildcards):
+    composite_id = f"{wildcards.unit_id}___{wildcards.unit_prefix}"
+    return unit_df.loc[[composite_id], "fq"].unique().tolist()
+
+
+## --------------------------------------------------------------------------------
+## include rules from modules
+
+include: "rules/krakenuniq.smk"
+
+
+## --------------------------------------------------------------------------------
+## targets
+
+rule all:
+    input:
+        expand(
+            f"{OUT_DIR}/{{unit_id}}/stages/{{unit_prefix}}.all.done",
+            zip,
+            unit_id=unit_df["unit_id"].tolist(),
+            unit_prefix=unit_df["unit_prefix"].tolist(),
+        ),

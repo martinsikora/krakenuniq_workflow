@@ -1,0 +1,4 @@
+unit_id	unit_prefix	fq
+SAMPLE01	SAMPLE01_L001	/data/fastq/SAMPLE01_L001.fq.gz
+SAMPLE01	SAMPLE01_L002	/data/fastq/SAMPLE01_L002.fq.gz
+SAMPLE02	SAMPLE02_L001	/data/fastq/SAMPLE02_L001.fq.gz
