@@ -38,8 +38,29 @@ include: "rules/krakenuniq.smk"
 rule all:
     input:
         expand(
+            f"{OUT_DIR}/{{unit_id}}/classify/{{unit_prefix}}.{PREFIX}.krakenuniq_class.tsv.gz",
+            zip,
+            unit_id=unit_df["unit_id"].tolist(),
+            unit_prefix=unit_df["unit_prefix"].tolist(),
+        ),
+        expand(
+            f"{OUT_DIR}/{{unit_id}}/report/{{unit_prefix}}.{PREFIX}.krakenuniq_report.tsv",
+            zip,
+            unit_id=unit_df["unit_id"].tolist(),
+            unit_prefix=unit_df["unit_prefix"].tolist(),
+        ),
+        expand(
+            f"{OUT_DIR}/{{unit_id}}/report/{{unit_id}}.{PREFIX}.krakenuniq_report_aggregated.tsv",
+            unit_id=unit_df["unit_id"].unique().tolist(),
+        ),
+    output:
+        expand(
             f"{OUT_DIR}/{{unit_id}}/stages/{{unit_prefix}}.all.done",
             zip,
             unit_id=unit_df["unit_id"].tolist(),
             unit_prefix=unit_df["unit_prefix"].tolist(),
         ),
+    shell:
+        """
+        touch {output}
+        """

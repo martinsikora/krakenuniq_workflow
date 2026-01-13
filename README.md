@@ -86,9 +86,9 @@ bash run_dataset_slurm.sh --help
 For each `unit_id` and `unit_prefix`, outputs are written under `${out_dir}/{unit_id}/`:
 
 - `classify/` - compressed Krakenuniq classification tables
-- `report/` - Krakenuniq report tables
+- `report/` - Krakenuniq report tables (plus an aggregated report per unit)
 - `log/` - Krakenuniq logs
-- `stages/` - completion stamps
+- `stages/` - completion stamps created by the top-level target
 
 Example output structure:
 
@@ -100,7 +100,8 @@ ${out_dir}/
 │   │   └── SAMPLE01_L002.demo.krakenuniq_class.tsv.gz
 │   ├── report/
 │   │   ├── SAMPLE01_L001.demo.krakenuniq_report.tsv
-│   │   └── SAMPLE01_L002.demo.krakenuniq_report.tsv
+│   │   ├── SAMPLE01_L002.demo.krakenuniq_report.tsv
+│   │   └── SAMPLE01.demo.krakenuniq_report_aggregated.tsv
 │   ├── log/
 │   │   ├── SAMPLE01_L001.demo.classify.log
 │   │   └── SAMPLE01_L002.demo.classify.log
@@ -111,7 +112,8 @@ ${out_dir}/
     ├── classify/
     │   └── SAMPLE02_L001.demo.krakenuniq_class.tsv.gz
     ├── report/
-    │   └── SAMPLE02_L001.demo.krakenuniq_report.tsv
+    │   ├── SAMPLE02_L001.demo.krakenuniq_report.tsv
+    │   └── SAMPLE02.demo.krakenuniq_report_aggregated.tsv
     ├── log/
     │   └── SAMPLE02_L001.demo.classify.log
     └── stages/
