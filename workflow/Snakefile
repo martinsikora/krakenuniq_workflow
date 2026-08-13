@@ -40,32 +40,37 @@ include: "rules/krakenuniq.smk"
 ## --------------------------------------------------------------------------------
 ## targets
 
-rule all:
+## One sentinel per unit. Keeping this per-unit (rather than a single job with one
+## output per unit) keeps each .snakemake/metadata record down to its own few inputs
+## instead of embedding the full workflow-wide input list in every record.
+rule unit_done:
     input:
-        expand(
-            f"{OUT_DIR}/{{unit_prefix}}/classify/{{unit_id}}.{PREFIX}.krakenuniq_class.tsv.gz",
-            zip,
-            unit_prefix=unit_df["unit_prefix"].tolist(),
-            unit_id=unit_df["unit_id"].tolist(),
-        ),
-        expand(
-            f"{OUT_DIR}/{{unit_prefix}}/report/{{unit_id}}.{PREFIX}.krakenuniq_report.tsv",
-            zip,
-            unit_prefix=unit_df["unit_prefix"].tolist(),
-            unit_id=unit_df["unit_id"].tolist(),
-        ),
-        expand(
-            f"{OUT_DIR}/{{unit_prefix}}/report/{{unit_prefix}}.{PREFIX}.krakenuniq_report_aggregated.tsv",
-            unit_prefix=unit_df["unit_prefix"].unique().tolist(),
-        ),
+        classify=OUT_DIR
+        + "/{unit_prefix}/classify/{unit_id}."
+        + PREFIX
+        + ".krakenuniq_class.tsv.gz",
+        rep=OUT_DIR
+        + "/{unit_prefix}/report/{unit_id}."
+        + PREFIX
+        + ".krakenuniq_report.tsv",
+        aggregated=OUT_DIR
+        + "/{unit_prefix}/report/{unit_prefix}."
+        + PREFIX
+        + ".krakenuniq_report_aggregated.tsv",
     output:
+        OUT_DIR + "/{unit_prefix}/stages/{unit_id}.all.done",
+    shell:
+        """
+        touch {output}
+        """
+
+
+rule all:
+    default_target: True
+    input:
         expand(
             f"{OUT_DIR}/{{unit_prefix}}/stages/{{unit_id}}.all.done",
             zip,
             unit_prefix=unit_df["unit_prefix"].tolist(),
             unit_id=unit_df["unit_id"].tolist(),
         ),
-    shell:
-        """
-        touch {output}
-        """

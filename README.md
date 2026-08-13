@@ -91,7 +91,7 @@ Outputs are written under `${out_dir}/{unit_prefix}/`, with one set of files per
 - `classify/` - compressed Krakenuniq classification tables
 - `report/` - Krakenuniq report tables (plus one aggregated report per `unit_prefix`)
 - `log/` - Krakenuniq logs
-- `stages/` - completion stamps created by the top-level target
+- `stages/` - per-unit `.all.done` completion stamps, one job each
 
 Example output structure:
 
