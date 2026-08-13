@@ -41,17 +41,19 @@ krakenuniq:
 
 `config/units.tsv` columns:
 
-- `unit_id`: sample identifier used for output sub-folder
-- `unit_prefix`: library/run identifier used in output filenames
+- `unit_id`: library/run identifier used in output filenames
+- `unit_prefix`: sample identifier used for output sub-folder, and the level at
+  which reports are aggregated. Optional - if the column is absent, or a value is
+  blank, it falls back to `unit_id` (one sub-folder per unit).
 - `fq`: path to input FASTQ file
 
 Example:
 
 | unit_id | unit_prefix | fq |
 | --- | --- | --- |
-| SAMPLE01 | SAMPLE01_L001 | /data/fastq/SAMPLE01_L001.fq.gz |
-| SAMPLE01 | SAMPLE01_L002 | /data/fastq/SAMPLE01_L002.fq.gz |
-| SAMPLE02 | SAMPLE02_L001 | /data/fastq/SAMPLE02_L001.fq.gz |
+| SAMPLE01_L001 | SAMPLE01 | /data/fastq/SAMPLE01_L001.fq.gz |
+| SAMPLE01_L002 | SAMPLE01 | /data/fastq/SAMPLE01_L002.fq.gz |
+| SAMPLE02_L001 | SAMPLE02 | /data/fastq/SAMPLE02_L001.fq.gz |
 
 ## Run locally
 
@@ -83,10 +85,11 @@ bash run_dataset_slurm.sh --help
 
 ## Outputs
 
-For each `unit_id` and `unit_prefix`, outputs are written under `${out_dir}/{unit_id}/`:
+Outputs are written under `${out_dir}/{unit_prefix}/`, with one set of files per
+`unit_id`:
 
 - `classify/` - compressed Krakenuniq classification tables
-- `report/` - Krakenuniq report tables (plus an aggregated report per unit)
+- `report/` - Krakenuniq report tables (plus one aggregated report per `unit_prefix`)
 - `log/` - Krakenuniq logs
 - `stages/` - completion stamps created by the top-level target
 

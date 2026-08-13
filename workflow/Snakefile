@@ -1,5 +1,4 @@
 import pandas as pd
-import glob
 
 
 ## --------------------------------------------------------------------------------
@@ -12,8 +11,14 @@ OUT_DIR = config["out_dir"]  ## output directory
 ## --------------------------------------------------------------------------------
 ## helpers
 
-unit_df = pd.read_table(config["units"], comment="#", dtype={"unit_id": str})
-unit_df["composite_id"] = unit_df["unit_id"] + "___" + unit_df["unit_prefix"]
+unit_df = pd.read_table(config["units"], comment="#", dtype={"unit_prefix": str})
+if "unit_prefix" not in unit_df.columns:
+    unit_df["unit_prefix"] = unit_df["unit_id"]
+else:
+    unit_df["unit_prefix"] = unit_df["unit_prefix"].fillna(unit_df["unit_id"]).astype(str)
+
+unit_df["unit_id"] = unit_df["unit_id"].astype(str)
+unit_df["composite_id"] = unit_df["unit_prefix"] + "___" + unit_df["unit_id"]
 unit_df = unit_df.set_index("composite_id", drop=False)
 UNITS = unit_df.index.tolist()
 
@@ -22,7 +27,7 @@ UNITS = unit_df.index.tolist()
 ## functions
 
 def get_fq(wildcards):
-    composite_id = f"{wildcards.unit_id}___{wildcards.unit_prefix}"
+    composite_id = f"{wildcards.unit_prefix}___{wildcards.unit_id}"
     return unit_df.loc[[composite_id], "fq"].unique().tolist()
 
 
@@ -38,27 +43,27 @@ include: "rules/krakenuniq.smk"
 rule all:
     input:
         expand(
-            f"{OUT_DIR}/{{unit_id}}/classify/{{unit_prefix}}.{PREFIX}.krakenuniq_class.tsv.gz",
+            f"{OUT_DIR}/{{unit_prefix}}/classify/{{unit_id}}.{PREFIX}.krakenuniq_class.tsv.gz",
             zip,
-            unit_id=unit_df["unit_id"].tolist(),
             unit_prefix=unit_df["unit_prefix"].tolist(),
+            unit_id=unit_df["unit_id"].tolist(),
         ),
         expand(
-            f"{OUT_DIR}/{{unit_id}}/report/{{unit_prefix}}.{PREFIX}.krakenuniq_report.tsv",
+            f"{OUT_DIR}/{{unit_prefix}}/report/{{unit_id}}.{PREFIX}.krakenuniq_report.tsv",
             zip,
-            unit_id=unit_df["unit_id"].tolist(),
             unit_prefix=unit_df["unit_prefix"].tolist(),
+            unit_id=unit_df["unit_id"].tolist(),
         ),
         expand(
-            f"{OUT_DIR}/{{unit_id}}/report/{{unit_id}}.{PREFIX}.krakenuniq_report_aggregated.tsv",
-            unit_id=unit_df["unit_id"].unique().tolist(),
+            f"{OUT_DIR}/{{unit_prefix}}/report/{{unit_prefix}}.{PREFIX}.krakenuniq_report_aggregated.tsv",
+            unit_prefix=unit_df["unit_prefix"].unique().tolist(),
         ),
     output:
         expand(
-            f"{OUT_DIR}/{{unit_id}}/stages/{{unit_prefix}}.all.done",
+            f"{OUT_DIR}/{{unit_prefix}}/stages/{{unit_id}}.all.done",
             zip,
-            unit_id=unit_df["unit_id"].tolist(),
             unit_prefix=unit_df["unit_prefix"].tolist(),
+            unit_id=unit_df["unit_id"].tolist(),
         ),
     shell:
         """
